@@ -8,7 +8,6 @@ import config
 
 
 def get_connection():
-    """Devuelve una nueva conexion a MySQL."""
     return pymysql.connect(
         host=config.DB_HOST,
         port=config.DB_PORT,
@@ -18,6 +17,9 @@ def get_connection():
         charset="utf8mb4",
         cursorclass=DictCursor,
         autocommit=False,
+        ssl={
+            "ca": config.DB_SSL_CA
+        }
     )
 
 

@@ -18,3 +18,5 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "cambia-esta-clave-secreta-en-producci
 # --- Datos del negocio (aparecen en tickets y encabezados) ---
 EMPRESA_NOMBRE = "Grupo Integral: Maderería & Clínica Veterinaria"
 EMPRESA_LEMA = "Inventario, punto de venta y clínica en un solo sistema"
+
+DB_SSL_CA = os.environ.get("DB_SSL_CA", "certs/ca.pem")
