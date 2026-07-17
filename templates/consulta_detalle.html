@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Consulta{% endblock %}
+{% block heading %}Detalle de Consulta{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('consultas') }}">&larr; Volver</a>
+  <button class="btn btn-azul btn-sm no-print" onclick="window.print()">Imprimir receta</button>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h3>Datos de la consulta</h3>
+      <span class="badge badge-verde">{{ c.fecha.strftime('%d/%m/%Y %H:%M') if c.fecha else '' }}</span>
+    </div>
+    <div class="card-body">
+      <p><strong>Mascota:</strong> {{ c.mascota }} ({{ c.especie or '—' }} · {{ c.raza or '—' }})</p>
+      <p><strong>Dueño:</strong> {{ c.dueno }}</p>
+      <p><strong>Veterinario:</strong> {{ c.vet or '—' }}</p>
+      <p><strong>Peso:</strong> {{ '%.2f'|format(c.peso) }} kg &nbsp; <strong>Temp:</strong> {{ '%.1f'|format(c.temperatura) }} °C</p>
+      <p><strong>Costo:</strong> ${{ '%.2f'|format(c.costo) }}</p>
+      <hr style="margin:12px 0;border:0;border-top:1px solid var(--border)">
+      <p><strong>Motivo:</strong> {{ c.motivo or '—' }}</p>
+      <p style="margin-top:8px;"><strong>Diagnóstico:</strong><br>{{ c.diagnostico or '—' }}</p>
+      <p style="margin-top:8px;"><strong>Tratamiento:</strong><br>{{ c.tratamiento or '—' }}</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Receta médica</h3>
+      <button class="btn btn-verde btn-sm no-print" onclick="abrirModal('modalReceta')">+ Medicamento</button>
+    </div>
+    <div class="card-body table-wrap">
+      {% if recetas %}
+      <table>
+        <thead><tr><th>Medicamento</th><th>Dosis</th><th>Frecuencia</th><th>Indicaciones</th><th class="no-print"></th></tr></thead>
+        <tbody>
+          {% for r in recetas %}
+          <tr>
+            <td>{{ r.medicamento }}</td>
+            <td>{{ r.dosis or '—' }}</td>
+            <td>{{ r.frecuencia or '—' }}</td>
+            <td>{{ r.indicaciones or '—' }}</td>
+            <td class="no-print">
+              <form method="post" action="{{ url_for('recetas_eliminar', rid=r.id) }}" style="display:inline"
+                    onsubmit="return confirmarBorrado('¿Quitar medicamento?')">
+                <button class="btn btn-danger btn-sm">×</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty">Sin medicamentos en la receta.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalReceta">
+  <div class="modal">
+    <div class="modal-head"><h3>Agregar medicamento</h3><button class="close" onclick="cerrarModal('modalReceta')">&times;</button></div>
+    <form method="post" action="{{ url_for('recetas_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="consulta_id" value="{{ c.id }}">
+        <div class="form-grid">
+          <div class="field full"><label>Medicamento</label><input name="medicamento" required></div>
+          <div class="field"><label>Dosis</label><input name="dosis" placeholder="1 tableta"></div>
+          <div class="field"><label>Frecuencia</label><input name="frecuencia" placeholder="Cada 8 h"></div>
+          <div class="field full"><label>Indicaciones</label><input name="indicaciones"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalReceta')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Agregar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Graficas{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Graficas de Ganancias</h1>
+  <label class="inline-select">Periodo
+    <select id="periodo">
+      <option value="dia">Por dia</option>
+      <option value="semana">Por semana</option>
+      <option value="mes" selected>Por mes</option>
+      <option value="anio">Por año</option>
+    </select>
+  </label>
+</div>
+
+<section class="card">
+  <h2>Ventas y ganancia</h2>
+  <canvas id="chart-ganancias" height="110"></canvas>
+</section>
+
+<div class="report-grid">
+  <section class="card">
+    <h2>Ventas por tipo (30 dias)</h2>
+    <canvas id="chart-tipo" height="180"></canvas>
+  </section>
+  <section class="card">
+    <h2>Top productos (30 dias)</h2>
+    <canvas id="chart-top" height="180"></canvas>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/graficas.js') }}"></script>
+{% endblock %}

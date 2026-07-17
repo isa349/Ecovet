@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block heading %}Gestión de Usuarios{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar usuario...">
+    <button class="btn btn-ghost btn-sm" type="submit">Buscar</button>
+  </form>
+  <button class="btn btn-verde" onclick="editarRegistro('modalUsuario', null)">+ Nuevo usuario</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Teléfono</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td>{{ u.id }}</td>
+          <td>{{ u.nombre }}</td>
+          <td>{{ u.usuario }}</td>
+          <td><span class="badge badge-azul">{{ ROLES.get(u.rol, u.rol) }}</span></td>
+          <td>{{ u.telefono or '—' }}</td>
+          <td>
+            {% if u.activo %}<span class="badge badge-verde">Activo</span>
+            {% else %}<span class="badge badge-gris">Inactivo</span>{% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalUsuario", {{ {"id":u.id,"nombre":u.nombre,"usuario":u.usuario,"rol":u.rol,"telefono":u.telefono,"activo":u.activo}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('usuarios_eliminar', uid=u.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar a {{ u.nombre }}?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalUsuario">
+  <div class="modal">
+    <div class="modal-head"><h3>Usuario</h3><button class="close" onclick="cerrarModal('modalUsuario')">&times;</button></div>
+    <form method="post" action="{{ url_for('usuarios_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field full"><label>Nombre completo</label><input name="nombre" required></div>
+          <div class="field"><label>Usuario</label><input name="usuario" required></div>
+          <div class="field"><label>Rol</label>
+            <select name="rol" required>
+              {% for k, v in ROLES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Teléfono</label><input name="telefono"></div>
+          <div class="field"><label>Contraseña <small>(vacío = no cambiar)</small></label><input name="password" type="password" placeholder="Nueva contraseña"></div>
+          <div class="field"><label>&nbsp;</label><label style="font-weight:400"><input type="checkbox" name="activo" checked style="width:auto"> Usuario activo</label></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalUsuario')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

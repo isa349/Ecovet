@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Consultas{% endblock %}
+{% block heading %}Consultas Médicas{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-verde" onclick="abrirModal('modalConsulta')">+ Nueva consulta</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>Mascota</th><th>Dueño</th><th>Motivo</th><th>Veterinario</th><th>Costo</th><th></th></tr></thead>
+      <tbody>
+        {% for c in consultas %}
+        <tr>
+          <td><small>{{ c.fecha.strftime('%d/%m/%Y %H:%M') if c.fecha else '' }}</small></td>
+          <td>{{ c.mascota }}</td>
+          <td>{{ c.dueno }}</td>
+          <td>{{ c.motivo or '—' }}</td>
+          <td>{{ c.vet or '—' }}</td>
+          <td>${{ '%.2f'|format(c.costo) }}</td>
+          <td style="white-space:nowrap;">
+            <a class="btn btn-azul btn-sm" href="{{ url_for('consulta_detalle', cid=c.id) }}">Ver / Receta</a>
+            <form method="post" action="{{ url_for('consultas_eliminar', cid=c.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar esta consulta?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="empty">Sin consultas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalConsulta">
+  <div class="modal">
+    <div class="modal-head"><h3>Nueva consulta</h3><button class="close" onclick="cerrarModal('modalConsulta')">&times;</button></div>
+    <form method="post" action="{{ url_for('consultas_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field full"><label>Mascota</label>
+            <select name="mascota_id" required>
+              {% for m in mascotas %}<option value="{{ m.id }}">{{ m.label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Peso (kg)</label><input name="peso" type="number" step="0.01" value="0"></div>
+          <div class="field"><label>Temperatura (°C)</label><input name="temperatura" type="number" step="0.1" value="0"></div>
+          <div class="field"><label>Costo de consulta</label><input name="costo" type="number" step="0.01" value="0"></div>
+          <div class="field full"><label>Motivo</label><input name="motivo"></div>
+          <div class="field full"><label>Diagnóstico</label><textarea name="diagnostico"></textarea></div>
+          <div class="field full"><label>Tratamiento</label><textarea name="tratamiento"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalConsulta')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar y agregar receta</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

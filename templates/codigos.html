@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Codigos de Barras{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Codigos de Barras</h1>
+  <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir etiquetas</button>
+</div>
+<p class="muted">Etiquetas listas para imprimir de todos los productos con codigo de barras.</p>
+
+<div class="barcode-grid">
+  {% for p in productos %}
+  <div class="barcode-label">
+    <div class="barcode-name">{{ p.nombre }}</div>
+    <svg class="barcode" data-code="{{ p.codigo_barras }}"></svg>
+    <div class="barcode-price">${{ '%.2f'|format(p.precio_venta) }}</div>
+  </div>
+  {% else %}
+  <p class="muted">No hay productos con codigo de barras registrado.</p>
+  {% endfor %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+  document.querySelectorAll(".barcode").forEach(function (el) {
+    try {
+      JsBarcode(el, el.dataset.code, { format: "CODE128", width: 2, height: 50, fontSize: 14 });
+    } catch (e) {}
+  });
+</script>
+{% endblock %}

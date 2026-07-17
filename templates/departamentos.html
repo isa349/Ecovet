@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Departamentos{% endblock %}
+{% block heading %}Departamentos / Categorías{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-verde" onclick="editarRegistro('modalDepto', null)">+ Nuevo departamento</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Tipo</th><th>Descripción</th><th></th></tr></thead>
+      <tbody>
+        {% for d in departamentos %}
+        <tr>
+          <td>{{ d.id }}</td>
+          <td>{{ d.nombre }}</td>
+          <td><span class="badge badge-{{ 'cafe' if d.tipo=='madereria' else 'verde' if d.tipo=='veterinaria' else 'azul' }}">{{ d.tipo }}</span></td>
+          <td>{{ d.descripcion or '—' }}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalDepto", {{ {"id":d.id,"nombre":d.nombre,"tipo":d.tipo,"descripcion":d.descripcion}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('departamentos_eliminar', did=d.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar este departamento?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalDepto">
+  <div class="modal">
+    <div class="modal-head"><h3>Departamento</h3><button class="close" onclick="cerrarModal('modalDepto')">&times;</button></div>
+    <form method="post" action="{{ url_for('departamentos_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field full"><label>Nombre</label><input name="nombre" required></div>
+          <div class="field"><label>Tipo</label>
+            <select name="tipo">
+              <option value="madereria">Maderería</option>
+              <option value="veterinaria">Veterinaria</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+          <div class="field full"><label>Descripción</label><input name="descripcion"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalDepto')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Entradas{% endblock %}
+{% block heading %}Entradas de Inventario{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-verde" onclick="abrirModal('modalEntrada')">+ Registrar entrada</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Volumen (m³)</th><th>Costo unit.</th><th>Total</th><th>Proveedor</th><th>Registró</th><th></th></tr></thead>
+      <tbody>
+        {% for e in entradas %}
+        <tr>
+          <td><small>{{ e.fecha.strftime('%d/%m/%Y %H:%M') if e.fecha else '' }}</small></td>
+          <td>{{ e.producto }}</td>
+          <td>{{ '%.2f'|format(e.cantidad) }}</td>
+          <td>{{ '%.4f'|format(e.volumen) }}</td>
+          <td>${{ '%.2f'|format(e.costo_unitario) }}</td>
+          <td><strong>${{ '%.2f'|format(e.total) }}</strong></td>
+          <td>{{ e.proveedor or '—' }}</td>
+          <td>{{ e.usuario or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('entradas_eliminar', eid=e.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar esta entrada? Se ajustará el stock.')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">Sin entradas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalEntrada">
+  <div class="modal">
+    <div class="modal-head"><h3>Registrar entrada</h3><button class="close" onclick="cerrarModal('modalEntrada')">&times;</button></div>
+    <form method="post" action="{{ url_for('entradas_guardar') }}">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Producto</label>
+            <select name="producto_id" required>
+              {% for p in productos %}<option value="{{ p.id }}">{{ p.nombre }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Cantidad</label><input name="cantidad" type="number" step="0.001" required></div>
+          <div class="field"><label>Costo unitario</label><input name="costo_unitario" type="number" step="0.01" value="0"></div>
+          <div class="field full"><label>Proveedor</label><input name="proveedor"></div>
+          <div class="field full"><label>Nota</label><input name="nota"></div>
+        </div>
+        <p style="margin-top:12px;font-size:.8rem;color:var(--text-soft)">El volumen total se calcula con las dimensiones del producto × cantidad.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalEntrada')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Registrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

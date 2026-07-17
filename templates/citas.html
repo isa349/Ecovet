@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Citas{% endblock %}
+{% block heading %}Agenda de Citas{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-verde" onclick="editarRegistro('modalCita', null)">+ Agendar cita</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Mascota</th><th>Motivo</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for c in citas %}
+        <tr>
+          <td>{{ c.fecha }}</td>
+          <td>{{ c.hora }}</td>
+          <td>{{ c.cliente or '—' }}</td>
+          <td>{{ c.mascota or '—' }}</td>
+          <td>{{ c.motivo or '—' }}</td>
+          <td>
+            {% set clase = {'pendiente':'badge-azul','confirmada':'badge-verde','atendida':'badge-cafe','cancelada':'badge-rojo'} %}
+            <span class="badge {{ clase[c.estado] }}">{{ c.estado }}</span>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalCita", {{ {"id":c.id,"cliente_id":c.cliente_id,"mascota_id":c.mascota_id,"fecha":c.fecha|string,"hora":c.hora|string,"motivo":c.motivo,"estado":c.estado}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('citas_eliminar', cid=c.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar esta cita?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="7" class="empty">Sin citas agendadas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalCita">
+  <div class="modal">
+    <div class="modal-head"><h3>Cita</h3><button class="close" onclick="cerrarModal('modalCita')">&times;</button></div>
+    <form method="post" action="{{ url_for('citas_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field"><label>Cliente</label>
+            <select name="cliente_id">
+              <option value="">— Sin cliente —</option>
+              {% for c in clientes %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Mascota</label>
+            <select name="mascota_id">
+              <option value="">— Sin mascota —</option>
+              {% for m in mascotas %}<option value="{{ m.id }}">{{ m.nombre }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Fecha</label><input name="fecha" type="date" required></div>
+          <div class="field"><label>Hora</label><input name="hora" type="time" required></div>
+          <div class="field"><label>Estado</label>
+            <select name="estado">
+              <option value="pendiente">Pendiente</option><option value="confirmada">Confirmada</option>
+              <option value="atendida">Atendida</option><option value="cancelada">Cancelada</option>
+            </select>
+          </div>
+          <div class="field full"><label>Motivo</label><input name="motivo"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalCita')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

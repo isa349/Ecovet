@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Punto de Venta{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Punto de Venta</h1>
+  <span class="muted">Cajero: {{ session.nombre }}</span>
+</div>
+
+<div class="pos-grid">
+  <!-- Columna izquierda: busqueda y catalogo -->
+  <section class="card pos-catalog">
+    <div class="pos-search">
+      <input type="text" id="barcode-input" placeholder="Escanea o escribe el codigo de barras y presiona Enter"
+             autocomplete="off" autofocus>
+      <button class="btn btn-secondary" type="button" id="scan-btn">Escanear con camara</button>
+    </div>
+    <div id="scanner-box" class="scanner-box hidden"><div id="reader"></div></div>
+
+    <input type="text" id="prod-filter" class="filter-input" placeholder="Filtrar productos por nombre...">
+    <div class="pos-products" id="pos-products">
+      {% for p in productos %}
+      <button class="pos-prod" type="button"
+              data-id="{{ p.id }}" data-nombre="{{ p.nombre }}"
+              data-precio="{{ p.precio_venta }}" data-costo="{{ p.precio_compra }}"
+              data-stock="{{ p.stock }}"
+              data-barcode="{{ p.codigo_barras or '' }}">
+        <span class="pos-prod-name">{{ p.nombre }}</span>
+        <span class="pos-prod-meta">${{ '%.2f'|format(p.precio_venta) }} · stock {{ p.stock }}</span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Columna derecha: ticket -->
+  <section class="card pos-ticket">
+    <h2>Ticket</h2>
+    <table class="table" id="ticket-table">
+      <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th></th></tr></thead>
+      <tbody id="ticket-body">
+        <tr class="empty-row"><td colspan="4">Sin productos</td></tr>
+      </tbody>
+    </table>
+
+    <div class="pos-fields">
+      <label>Tipo de venta
+        <select id="venta-tipo">
+          <option value="general">General</option>
+          <option value="madereria">Madereria</option>
+          <option value="veterinaria">Veterinaria</option>
+        </select>
+      </label>
+      <label>Cliente
+        <input type="text" id="venta-cliente" placeholder="Publico general">
+      </label>
+      <label>Metodo de pago
+        <select id="venta-metodo">
+          <option value="efectivo">Efectivo</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="transferencia">Transferencia</option>
+        </select>
+      </label>
+      <label>Descuento $
+        <input type="number" step="0.01" id="venta-descuento" value="0">
+      </label>
+    </div>
+
+    <div class="pos-totals">
+      <div><span>Total</span><strong id="ticket-total">$0.00</strong></div>
+    </div>
+
+    <div class="pos-pay">
+      <label>Recibe $<input type="number" step="0.01" id="pago-recibe" value="0"></label>
+      <div>Cambio: <strong id="pago-cambio">$0.00</strong></div>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" id="cobrar-btn" disabled>Cobrar</button>
+  </section>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="{{ url_for('static', filename='js/pos.js') }}"></script>
+{% endblock %}

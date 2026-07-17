@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Salidas{% endblock %}
+{% block heading %}Salidas de Inventario{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-cafe" onclick="abrirModal('modalSalida')">+ Registrar salida</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>Fecha</th><th>Producto</th><th>Cantidad</th><th>Volumen (m³)</th><th>Motivo</th><th>Registró</th><th>Nota</th><th></th></tr></thead>
+      <tbody>
+        {% for s in salidas %}
+        <tr>
+          <td><small>{{ s.fecha.strftime('%d/%m/%Y %H:%M') if s.fecha else '' }}</small></td>
+          <td>{{ s.producto }}</td>
+          <td>{{ '%.2f'|format(s.cantidad) }}</td>
+          <td>{{ '%.4f'|format(s.volumen) }}</td>
+          <td><span class="badge badge-cafe">{{ s.motivo or '—' }}</span></td>
+          <td>{{ s.usuario or '—' }}</td>
+          <td>{{ s.nota or '—' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('salidas_eliminar', sid=s.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar esta salida? Se devolverá el stock.')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty">Sin salidas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalSalida">
+  <div class="modal">
+    <div class="modal-head"><h3>Registrar salida</h3><button class="close" onclick="cerrarModal('modalSalida')">&times;</button></div>
+    <form method="post" action="{{ url_for('salidas_guardar') }}">
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field full"><label>Producto</label>
+            <select name="producto_id" required>
+              {% for p in productos %}<option value="{{ p.id }}">{{ p.nombre }} (stock: {{ '%.0f'|format(p.stock) }})</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Cantidad</label><input name="cantidad" type="number" step="0.001" required></div>
+          <div class="field"><label>Motivo</label>
+            <select name="motivo">
+              <option>Merma</option><option>Traspaso</option><option>Ajuste</option><option>Daño</option><option>Uso interno</option>
+            </select>
+          </div>
+          <div class="field full"><label>Nota</label><input name="nota"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalSalida')">Cancelar</button>
+        <button type="submit" class="btn btn-cafe">Registrar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Mascotas{% endblock %}
+{% block heading %}Mascotas{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <div></div>
+  <button class="btn btn-verde" onclick="editarRegistro('modalMascota', null)">+ Nueva mascota</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Dueño</th><th>Especie</th><th>Raza</th><th>Sexo</th><th>Edad</th><th></th></tr></thead>
+      <tbody>
+        {% for m in mascotas %}
+        <tr>
+          <td>{{ m.id }}</td>
+          <td>{{ m.nombre }}</td>
+          <td>{{ m.dueno }}</td>
+          <td>{{ m.especie or '—' }}</td>
+          <td>{{ m.raza or '—' }}</td>
+          <td><span class="badge badge-azul">{{ {'M':'Macho','H':'Hembra','ND':'—'}[m.sexo] }}</span></td>
+          <td>{{ m.edad or '—' }}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalMascota", {{ {"id":m.id,"cliente_id":m.cliente_id,"nombre":m.nombre,"especie":m.especie,"raza":m.raza,"sexo":m.sexo,"edad":m.edad,"color":m.color}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('mascotas_eliminar', mid=m.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar esta mascota?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="8" class="empty">Sin mascotas registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalMascota">
+  <div class="modal">
+    <div class="modal-head"><h3>Mascota</h3><button class="close" onclick="cerrarModal('modalMascota')">&times;</button></div>
+    <form method="post" action="{{ url_for('mascotas_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field full"><label>Dueño</label>
+            <select name="cliente_id" required>
+              {% for c in clientes %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field"><label>Nombre</label><input name="nombre" required></div>
+          <div class="field"><label>Especie</label><input name="especie" placeholder="Perro, Gato..."></div>
+          <div class="field"><label>Raza</label><input name="raza"></div>
+          <div class="field"><label>Sexo</label>
+            <select name="sexo"><option value="ND">No definido</option><option value="M">Macho</option><option value="H">Hembra</option></select>
+          </div>
+          <div class="field"><label>Edad</label><input name="edad" placeholder="3 años"></div>
+          <div class="field"><label>Color</label><input name="color"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalMascota')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

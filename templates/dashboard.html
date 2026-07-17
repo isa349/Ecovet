@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Panel Principal{% endblock %}
+{% block heading %}Panel Principal{% endblock %}
+{% block content %}
+
+<div class="grid grid-kpi" style="margin-bottom:22px;">
+  <div class="kpi cafe">
+    <div class="label">Ventas de hoy</div>
+    <div class="value">${{ '%.2f'|format(kpis.ventas_hoy_total) }}</div>
+    <div class="sub">{{ kpis.ventas_hoy_num }} tickets</div>
+  </div>
+  <div class="kpi verde">
+    <div class="label">Ganancia de hoy</div>
+    <div class="value">${{ '%.2f'|format(kpis.ganancia_hoy) }}</div>
+    <div class="sub">Utilidad estimada</div>
+  </div>
+  <div class="kpi azul">
+    <div class="label">Valor de inventario</div>
+    <div class="value">${{ '%.2f'|format(kpis.valor_inv) }}</div>
+    <div class="sub">{{ kpis.total_productos }} productos</div>
+  </div>
+  <div class="kpi cafe">
+    <div class="label">Productos bajo stock</div>
+    <div class="value">{{ kpis.bajo_stock }}</div>
+    <div class="sub">Requieren resurtido</div>
+  </div>
+  <div class="kpi verde">
+    <div class="label">Consultas de hoy</div>
+    <div class="value">{{ kpis.consultas_hoy }}</div>
+    <div class="sub">Atención veterinaria</div>
+  </div>
+  <div class="kpi azul">
+    <div class="label">Citas pendientes</div>
+    <div class="value">{{ kpis.citas_pend }}</div>
+    <div class="sub">{{ kpis.total_clientes }} clientes</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><h3>Últimas ventas</h3></div>
+    <div class="card-body table-wrap">
+      {% if ultimas_ventas %}
+      <table>
+        <thead><tr><th>Folio</th><th>Tipo</th><th>Total</th><th>Atendió</th></tr></thead>
+        <tbody>
+          {% for v in ultimas_ventas %}
+          <tr>
+            <td>{{ v.folio }}</td>
+            <td><span class="badge badge-{{ 'cafe' if v.tipo=='madereria' else 'verde' if v.tipo=='veterinaria' else 'azul' }}">{{ v.tipo }}</span></td>
+            <td>${{ '%.2f'|format(v.total) }}</td>
+            <td>{{ v.usuario or '—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty">Aún no hay ventas registradas.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h3>Alertas de inventario</h3></div>
+    <div class="card-body table-wrap">
+      {% if alertas %}
+      <table>
+        <thead><tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr></thead>
+        <tbody>
+          {% for a in alertas %}
+          <tr>
+            <td>{{ a.nombre }}</td>
+            <td><span class="badge badge-rojo">{{ '%.0f'|format(a.stock) }}</span></td>
+            <td>{{ '%.0f'|format(a.stock_minimo) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<div class="empty">Todo el inventario está por encima del mínimo.</div>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px;">
+  <div class="card-head"><h3>Próximas citas</h3></div>
+  <div class="card-body table-wrap">
+    {% if proximas_citas %}
+    <table>
+      <thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Mascota</th><th>Motivo</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for c in proximas_citas %}
+        <tr>
+          <td>{{ c.fecha }}</td>
+          <td>{{ c.hora }}</td>
+          <td>{{ c.cliente or '—' }}</td>
+          <td>{{ c.mascota or '—' }}</td>
+          <td>{{ c.motivo or '—' }}</td>
+          <td><span class="badge badge-{{ 'verde' if c.estado=='confirmada' else 'azul' }}">{{ c.estado }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<div class="empty">No hay citas próximas.</div>{% endif %}
+  </div>
+</div>
+
+{% endblock %}

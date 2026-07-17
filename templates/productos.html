@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Inventario{% endblock %}
+{% block heading %}Inventario de Productos{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Nombre, código o madera...">
+    <select name="depto">
+      <option value="">Todos los departamentos</option>
+      {% for d in deptos %}<option value="{{ d.id }}" {{ 'selected' if depto==d.id|string }}>{{ d.nombre }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-ghost btn-sm" type="submit">Filtrar</button>
+  </form>
+  <button class="btn btn-verde" onclick="editarRegistro('modalProd', null)">+ Nuevo producto</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr>
+        <th>Código</th><th>Producto</th><th>Depto</th><th>Dimensiones (m)</th>
+        <th>Vol/pza (m³)</th><th>Compra</th><th>Venta</th><th>Stock</th><th></th>
+      </tr></thead>
+      <tbody>
+        {% for p in productos %}
+        {% set vol = (p.largo or 0) * (p.ancho or 0) * (p.grueso or 0) %}
+        <tr>
+          <td><small>{{ p.codigo_barras or '—' }}</small></td>
+          <td>{{ p.nombre }}{% if p.tipo_madera %}<br><small style="color:var(--text-soft)">{{ p.tipo_madera }}</small>{% endif %}</td>
+          <td>{{ p.depto or '—' }}</td>
+          <td><small>{{ '%.2f'|format(p.largo) }}×{{ '%.2f'|format(p.ancho) }}×{{ '%.3f'|format(p.grueso) }}</small></td>
+          <td>{{ '%.4f'|format(vol) }}</td>
+          <td>${{ '%.2f'|format(p.precio_compra) }}</td>
+          <td>${{ '%.2f'|format(p.precio_venta) }}</td>
+          <td>
+            {% if p.stock <= p.stock_minimo %}<span class="badge badge-rojo">{{ '%.0f'|format(p.stock) }} {{ p.unidad }}</span>
+            {% else %}<span class="badge badge-verde">{{ '%.0f'|format(p.stock) }} {{ p.unidad }}</span>{% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalProd", {{ {"id":p.id,"codigo_barras":p.codigo_barras,"nombre":p.nombre,"tipo_madera":p.tipo_madera,"departamento_id":p.departamento_id,"largo":p.largo|float,"ancho":p.ancho|float,"grueso":p.grueso|float,"unidad":p.unidad,"precio_compra":p.precio_compra|float,"precio_venta":p.precio_venta|float,"stock":p.stock|float,"stock_minimo":p.stock_minimo|float}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('productos_eliminar', pid=p.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Dar de baja este producto?')">
+              <button class="btn btn-danger btn-sm">Baja</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalProd">
+  <div class="modal">
+    <div class="modal-head"><h3>Producto</h3><button class="close" onclick="cerrarModal('modalProd')">&times;</button></div>
+    <form method="post" action="{{ url_for('productos_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field"><label>Código de barras</label><input name="codigo_barras" placeholder="Escanea o escribe"></div>
+          <div class="field"><label>Departamento</label>
+            <select name="departamento_id">
+              <option value="">Sin departamento</option>
+              {% for d in deptos %}<option value="{{ d.id }}">{{ d.nombre }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="field full"><label>Nombre del producto</label><input name="nombre" required></div>
+          <div class="field"><label>Tipo de madera</label><input name="tipo_madera" placeholder="Pino, Cedro..."></div>
+          <div class="field"><label>Unidad</label>
+            <select name="unidad"><option value="pza">pza</option><option value="m3">m³</option><option value="pieza">pieza</option></select>
+          </div>
+          <div class="field"><label>Largo (m)</label><input name="largo" type="number" step="0.001" value="0"></div>
+          <div class="field"><label>Ancho (m)</label><input name="ancho" type="number" step="0.001" value="0"></div>
+          <div class="field"><label>Grueso (m)</label><input name="grueso" type="number" step="0.001" value="0"></div>
+          <div class="field"><label>Precio compra</label><input name="precio_compra" type="number" step="0.01" value="0"></div>
+          <div class="field"><label>Precio venta</label><input name="precio_venta" type="number" step="0.01" value="0"></div>
+          <div class="field"><label>Stock inicial</label><input name="stock" type="number" step="0.001" value="0"></div>
+          <div class="field"><label>Stock mínimo</label><input name="stock_minimo" type="number" step="0.001" value="0"></div>
+        </div>
+        <p style="margin-top:12px;font-size:.8rem;color:var(--text-soft)">El volumen por pieza se calcula automáticamente: largo × ancho × grueso.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalProd')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

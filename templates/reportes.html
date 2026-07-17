@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Reportes</h1>
+  <button class="btn btn-secondary" type="button" onclick="window.print()">Imprimir</button>
+</div>
+
+<form class="filters card" method="get">
+  <label>Desde<input type="date" name="desde" value="{{ desde }}"></label>
+  <label>Hasta<input type="date" name="hasta" value="{{ hasta }}"></label>
+  <button class="btn btn-primary" type="submit">Generar</button>
+</form>
+
+<div class="report-grid">
+  <section class="card">
+    <h2>Ventas y ganancias por tipo</h2>
+    <table class="table">
+      <thead><tr><th>Tipo</th><th># Ventas</th><th>Total</th><th>Ganancia</th></tr></thead>
+      <tbody>
+        {% for r in resumen_ventas %}
+        <tr>
+          <td><span class="badge badge-{{ r.tipo }}">{{ r.tipo }}</span></td>
+          <td>{{ r.n }}</td>
+          <td>${{ '%.2f'|format(r.total) }}</td>
+          <td>${{ '%.2f'|format(r.ganancia) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">Sin datos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Top 10 productos vendidos</h2>
+    <table class="table">
+      <thead><tr><th>Producto</th><th>Cantidad</th><th>Importe</th></tr></thead>
+      <tbody>
+        {% for p in top_productos %}
+        <tr><td>{{ p.descripcion }}</td><td>{{ p.cant }}</td><td>${{ '%.2f'|format(p.importe) }}</td></tr>
+        {% else %}
+        <tr><td colspan="3" class="muted">Sin datos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Movimientos de inventario (Madereria)</h2>
+    <div class="kpi-row">
+      <div class="kpi kpi-green"><span>Entradas (piezas)</span><strong>{{ entradas_tot.cant }}</strong></div>
+      <div class="kpi kpi-green"><span>Volumen entrado (m3)</span><strong>{{ '%.3f'|format(entradas_tot.vol) }}</strong></div>
+      <div class="kpi kpi-brown"><span>Costo entradas</span><strong>${{ '%.2f'|format(entradas_tot.total) }}</strong></div>
+      <div class="kpi kpi-blue"><span>Salidas (piezas)</span><strong>{{ salidas_tot.cant }}</strong></div>
+      <div class="kpi kpi-blue"><span>Volumen salido (m3)</span><strong>{{ '%.3f'|format(salidas_tot.vol) }}</strong></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Consultas veterinarias</h2>
+    <div class="kpi-row">
+      <div class="kpi kpi-green"><span>Consultas</span><strong>{{ consultas_tot.n }}</strong></div>
+      <div class="kpi kpi-brown"><span>Ingresos por consulta</span><strong>${{ '%.2f'|format(consultas_tot.total) }}</strong></div>
+    </div>
+  </section>
+</div>
+{% endblock %}

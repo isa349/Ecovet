@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Ventas / Cortes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Ventas y Cortes</h1>
+</div>
+
+<form class="filters card" method="get">
+  <label>Desde<input type="date" name="desde" value="{{ desde }}"></label>
+  <label>Hasta<input type="date" name="hasta" value="{{ hasta }}"></label>
+  <label>Tipo
+    <select name="tipo">
+      <option value="">Todos</option>
+      <option value="general"    {{ 'selected' if tipo=='general' }}>General</option>
+      <option value="madereria"  {{ 'selected' if tipo=='madereria' }}>Madereria</option>
+      <option value="veterinaria"{{ 'selected' if tipo=='veterinaria' }}>Veterinaria</option>
+    </select>
+  </label>
+  <button class="btn btn-primary" type="submit">Filtrar</button>
+</form>
+
+<div class="kpi-row">
+  <div class="kpi kpi-blue"><span>Ventas</span><strong>{{ tot.n }}</strong></div>
+  <div class="kpi kpi-green"><span>Total cobrado</span><strong>${{ '%.2f'|format(tot.total) }}</strong></div>
+  <div class="kpi kpi-brown"><span>Ganancia</span><strong>${{ '%.2f'|format(tot.ganancia) }}</strong></div>
+</div>
+
+<div class="card">
+  <table class="table">
+    <thead><tr><th>Folio</th><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Atendio</th><th>Pago</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+      {% for v in ventas %}
+      <tr>
+        <td>{{ v.folio }}</td>
+        <td>{{ v.fecha }}</td>
+        <td><span class="badge badge-{{ v.tipo }}">{{ v.tipo }}</span></td>
+        <td>{{ v.cliente_nombre }}</td>
+        <td>{{ v.usuario }}</td>
+        <td>{{ v.metodo_pago }}</td>
+        <td>${{ '%.2f'|format(v.total) }}</td>
+        <td><a class="btn btn-mini" href="{{ url_for('ticket', venta_id=v.id) }}" target="_blank">Ticket</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="muted">Sin ventas en el periodo.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

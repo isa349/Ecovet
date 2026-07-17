@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block heading %}Clientes{% endblock %}
+{% block content %}
+
+<div class="toolbar">
+  <form method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre o teléfono...">
+    <button class="btn btn-ghost btn-sm" type="submit">Buscar</button>
+  </form>
+  <button class="btn btn-verde" onclick="editarRegistro('modalCliente', null)">+ Nuevo cliente</button>
+</div>
+
+<div class="card">
+  <div class="card-body table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Dirección</th><th></th></tr></thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.nombre }}</td>
+          <td>{{ c.telefono or '—' }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td>{{ c.direccion or '—' }}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-azul btn-sm"
+              onclick='editarRegistro("modalCliente", {{ {"id":c.id,"nombre":c.nombre,"telefono":c.telefono,"email":c.email,"direccion":c.direccion}|tojson }})'>Editar</button>
+            <form method="post" action="{{ url_for('clientes_eliminar', cid=c.id) }}" style="display:inline"
+                  onsubmit="return confirmarBorrado('¿Eliminar este cliente y sus mascotas?')">
+              <button class="btn btn-danger btn-sm">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}<tr><td colspan="6" class="empty">Sin clientes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalCliente">
+  <div class="modal">
+    <div class="modal-head"><h3>Cliente</h3><button class="close" onclick="cerrarModal('modalCliente')">&times;</button></div>
+    <form method="post" action="{{ url_for('clientes_guardar') }}">
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="form-grid">
+          <div class="field full"><label>Nombre</label><input name="nombre" required></div>
+          <div class="field"><label>Teléfono</label><input name="telefono"></div>
+          <div class="field"><label>Email</label><input name="email" type="email"></div>
+          <div class="field full"><label>Dirección</label><input name="direccion"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="cerrarModal('modalCliente')">Cancelar</button>
+        <button type="submit" class="btn btn-verde">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
